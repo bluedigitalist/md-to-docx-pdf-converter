@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MD to DOCX & PDF Converter — Windows App & Live Markdown Viewer</title>
+  <meta name="description" content="Convert Markdown (.md) files into clean Word (.docx) and PDF documents 100% offline on Windows. Try the live Markdown document previewer online." />
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --doc-accent: #1e40af;
+      --doc-font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    
+    /* Header / Hero */
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 2rem 1.5rem; text-align: center; }
+    .badge { display: inline-block; background: #eff6ff; color: var(--primary); font-weight: 600; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.75rem; }
+    h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .subtitle { color: var(--muted); max-width: 650px; margin: 0 auto 1.5rem; font-size: 1.05rem; }
+    .btn-store { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--primary); color: #fff; text-decoration: none; font-weight: 600; padding: 0.8rem 1.5rem; border-radius: 8px; transition: background 0.2s; }
+    .btn-store:hover { background: var(--primary-hover); }
+
+    /* Container */
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+
+    /* Interactive Demo Bar */
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; background: var(--surface); padding: 0.85rem 1.25rem; border: 1px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; }
+    .toolbar-title { font-weight: 600; font-size: 0.95rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; font-size: 0.85rem; }
+    select, input[type="color"], button.btn-small { padding: 0.35rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; background: #fff; font-size: 0.85rem; cursor: pointer; }
+    button.btn-small:hover { background: #f1f5f9; }
+
+    /* Split Screen Viewer */
+    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 0 0 10px 10px; overflow: hidden; background: var(--surface); min-height: 500px; }
+    @media (max-width: 800px) { .editor-grid { grid-template-columns: 1fr; } }
+
+    .pane-left { display: flex; flex-direction: column; border-right: 1px solid var(--border); }
+    .pane-header { background: #f1f5f9; padding: 0.5rem 1rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+    textarea { flex: 1; width: 100%; border: none; padding: 1.25rem; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.92rem; resize: none; outline: none; line-height: 1.5; }
+
+    /* Document Paper Simulation */
+    .pane-right { background: #e2e8f0; padding: 1.5rem; overflow-y: auto; max-height: 600px; }
+    .doc-page { background: #ffffff; max-width: 680px; margin: 0 auto; padding: 2.5rem 2.75rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); min-height: 460px; font-family: var(--doc-font); color: #1e293b; }
+    .doc-page h1, .doc-page h2, .doc-page h3 { color: var(--doc-accent); margin-top: 1.2em; margin-bottom: 0.5em; }
+    .doc-page h1:first-child { margin-top: 0; border-bottom: 2px solid var(--doc-accent); padding-bottom: 0.3rem; }
+    .doc-page p { margin-bottom: 0.85em; }
+    .doc-page ul, .doc-page ol { margin-left: 1.5rem; margin-bottom: 0.85em; }
+    .doc-page table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    .doc-page th, .doc-page td { border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; text-align: left; }
+    .doc-page th { background: #f1f5f9; font-weight: 600; }
+    .doc-page blockquote { border-left: 4px solid var(--doc-accent); padding-left: 1rem; color: #475569; font-style: italic; margin: 1rem 0; }
+    .doc-page code { background: #f1f5f9; padding: 0.15rem 0.35rem; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.88em; }
+    .doc-page pre { background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.85rem; border-radius: 6px; overflow-x: auto; margin-bottom: 1rem; }
+
+    /* Upsell Banner */
+    .cta-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 1.25rem 1.5rem; margin-top: 1.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+    .cta-text strong { display: block; font-size: 1.05rem; color: #1e3a8a; }
+    .cta-text span { font-size: 0.92rem; color: #1e40af; }
+
+    /* Features Grid */
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-top: 2.5rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; }
+    .card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .card p { font-size: 0.92rem; color: var(--muted); }
+
+    footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.88rem; margin-top: 2rem; border-top: 1px solid var(--border); }
+    footer a { color: var(--primary); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="badge">100% Offline &amp; Private Windows Utility</span>
+  <h1>MD to DOCX &amp; PDF Converter</h1>
+  <p class="subtitle">Convert Markdown (.md) files into clean, formatted Word (.docx) and PDF documents right on your PC—with zero cloud uploads.</p>
+  <a href="https://microsoft.com" target="_blank" rel="noopener" class="btn-store">
+    Download on Microsoft Store
+  </a>
+</header>
+
+<main class="container">
+  <!-- Interactive Live Viewer -->
+  <div class="toolbar">
+    <span class="toolbar-title">Live Document Preview Demo (Quick Paste)</span>
+    <div class="controls">
+      <label>Font:
+        <select id="fontSelect">
+          <option value="'Segoe UI', sans-serif">Segoe UI (Modern)</option>
+          <option value="Georgia, serif">Georgia (Classic Serif)</option>
+          <option value="Calibri, sans-serif">Calibri (Word Default)</option>
+        </select>
+      </label>
+      <label>Heading Color:
+        <input type="color" id="colorPicker" value="#1e40af" />
+      </label>
+      <button class="btn-small" id="copyRichBtn">Copy Formatted Text</button>
+    </div>
+  </div>
+
+  <div class="editor-grid">
+    <div class="pane-left">
+      <div class="pane-header">
+        <span>Markdown Input</span>
+        <span id="stats">0 words</span>
+      </div>
+      <textarea id="mdInput" spellcheck="false"># Project Status Report
+
+Welcome to the **MD to DOCX & PDF Converter** live preview! Type or paste your Markdown here to see how it formats as a clean document.
+
+## Key Highlights
+- **100% Offline:** Your files never leave your Windows PC.
+- **Custom Styling:** Adjust fonts, margins, line spacing, and heading colors.
+- **Batch Mode:** Convert entire folders into combined DOCX or PDF files.
+
+> "Turn raw Markdown notes into client-ready Word and PDF documents in seconds."
+
+## Conversion Modes
+
+| Feature | Availability | Best For |
+| :--- | :--- | :--- |
+| **Quick Paste** | Free Forever | Instant formatting & copying into Word |
+| **Single File** | 14-Day Free Trial | Drag-and-drop `.md` to `.docx` / `.pdf` |
+| **Batch Folder** | Pro License | Bulk folder & subfolder conversion |
+
+```csharp
+// Example code block formatting
+var status = "Ready to export!";
+```</textarea>
+    </div>
+
+    <div class="pane-right">
+      <div class="doc-page" id="docPreview"></div>
+    </div>
+  </div>
+
+  <!-- Conversion Callout -->
+  <div class="cta-box">
+    <div class="cta-text">
+      <strong>Need native .DOCX files, PDF export, or Batch Folder conversion?</strong>
+      <span>Get the full Windows desktop app with custom page sizes, margins, and 100% offline privacy.</span>
+    </div>
+    <a href="https://microsoft.com" target="_blank" rel="noopener" class="btn-store">
+      Get Windows App
+    </a>
+  </div>
+
+  <!-- Feature Summary -->
+  <section class="features">
+    <div class="card">
+      <h3>1. Quick Paste (Free Forever)</h3>
+      <p>Paste Markdown text, preview live formatting with word and reading-time stats, and copy formatted content directly into Microsoft Word.</p>
+    </div>
+    <div class="card">
+      <h3>2. Single File Converter</h3>
+      <p>Drag and drop any .md file to export clean, watermark-free DOCX or PDF documents. Includes a full 14-day free trial.</p>
+    </div>
+    <div class="card">
+      <h3>3. Batch Folder Converter (Pro)</h3>
+      <p>Select entire folders and subfolders to convert multiple Markdown files at once or merge them into one unified document.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Need support or want to report an issue? Visit our <a href="https://github.com">GitHub Support &amp; Issues Page</a>.</p>
+</footer>
+
+<script>
+  const mdInput = document.getElementById('mdInput');
+  const docPreview = document.getElementById('docPreview');
+  const stats = document.getElementById('stats');
+  const fontSelect = document.getElementById('fontSelect');
+  const colorPicker = document.getElementById('colorPicker');
+  const copyRichBtn = document.getElementById('copyRichBtn');
+
+  function updatePreview() {
+    const raw = mdInput.value;
+    docPreview.innerHTML = marked.parse(raw);
+    const words = raw.trim() ? raw.trim().split(/\s+/).length : 0;
+    stats.textContent = `${words} words · ${raw.length} chars`;
+  }
+
+  mdInput.addEventListener('input', updatePreview);
+
+  fontSelect.addEventListener('change', (e) => {
+    document.documentElement.style.setProperty('--doc-font', e.target.value);
+  });
+
+  colorPicker.addEventListener('input', (e) => {
+    document.documentElement.style.setProperty('--doc-accent', e.target.value);
+  });
+
+  copyRichBtn.addEventListener('click', async () => {
+    try {
+      const htmlBlob = new Blob([docPreview.innerHTML], { type: 'text/html' });
+      const textBlob = new Blob([docPreview.innerText], { type: 'text/plain' });
+      await navigator.clipboard.write([
+        new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })
+      ]);
+      copyRichBtn.textContent = 'Copied!';
+      setTimeout(() => copyRichBtn.textContent = 'Copy Formatted Text', 2000);
+    } catch (err) {
+      alert('Select the preview text and press Ctrl+C to copy.');
+    }
+  });
+
+  updatePreview();
+</script>
+
+</body>
+</html>
